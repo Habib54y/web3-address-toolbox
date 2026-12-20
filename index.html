@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Web3 Address Toolbox — EIP-55, ENS, Wei & Hex Converters</title>
+<meta name="description" content="Free offline-first Web3 tools: EVM address validator and EIP-55 checksum, ENS lookup, exact wei/gwei/ETH, hex, timestamp, gas and Keccak-256 converters. No login, no wallet connect.">
+<meta property="og:type" content="website"><meta property="og:title" content="Web3 Address Toolbox">
+<meta property="og:description" content="EIP-55 checksum, ENS lookup, exact wei/gwei/ETH, hex, timestamp, gas and Keccak-256 — free, no login.">
+<meta property="og:url" content="https://habib54y.github.io/web3-address-toolbox/">
+<meta property="og:image" content="https://habib54y.github.io/web3-address-toolbox/og-thumbnail.jpg">
+<meta property="og:image:width" content="1600"><meta property="og:image:height" content="900">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Web3 Address Toolbox">
+<meta name="twitter:description" content="EIP-55 checksum, ENS lookup, exact wei/gwei/ETH, hex, timestamp, gas and Keccak-256 — free, no login.">
+<meta name="twitter:image" content="https://habib54y.github.io/web3-address-toolbox/og-thumbnail.jpg">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#101418;color:#e8edf2}
+a{color:#f5b942}header{padding:38px 20px 10px;text-align:center}
+.badge{display:inline-block;border:1px solid #f5b942;color:#f5b942;border-radius:999px;padding:5px 12px;font-size:12px;letter-spacing:.12em;font-weight:700}
+h1{font-size:clamp(30px,6vw,52px);margin:14px 0 8px;letter-spacing:-.02em}h1 span{color:#f5b942}
+.sub{color:#9fb0c0;max-width:680px;margin:0 auto;line-height:1.55}
+main{max-width:980px;margin:24px auto;padding:0 16px 30px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:#171d24;border:1px solid #283240;border-radius:18px;padding:20px;min-width:0}
+.card.wide{grid-column:1/-1}h2{font-size:18px;margin:0 0 4px}.hint{color:#8fa0b3;font-size:13px;line-height:1.5;margin:0 0 14px}
+label{font-size:12px;color:#8fa0b3;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+input,select{width:100%;margin:6px 0 10px;background:#0d1116;border:1px solid #303c4a;color:#fff;border-radius:12px;padding:12px;font-size:15px;font-family:ui-monospace,Menlo,Consolas,monospace;min-width:0}
+input:focus,select:focus{outline:2px solid #f5b94255;border-color:#f5b942}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+button{background:#f5b942;color:#171106;border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer;font-size:14px}
+button.ghost{background:#232c38;color:#e8edf2;border:1px solid #354252}
+.out{display:none;margin-top:12px}.line{background:#0d1116;border:1px solid #27313e;border-radius:12px;padding:10px 12px;margin:8px 0;display:flex;gap:10px;align-items:center}
+.line .k{font-size:11px;color:#8fa0b3;font-weight:800;text-transform:uppercase;letter-spacing:.06em;min-width:86px}
+.line .v{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;word-break:break-all;flex:1}
+.copy{padding:7px 10px;font-size:12px;border-radius:9px;background:#232c38;color:#f5b942;border:1px solid #354252;flex:none}
+.ok{color:#4ade80;font-weight:700}.bad{color:#f87171;font-weight:700}.warn{color:#f5b942;font-weight:700}.msg{font-size:14px;line-height:1.55;margin-top:10px}
+footer{text-align:center;color:#8fa0b3;padding:10px 20px 42px;font-size:13px;line-height:1.7;max-width:780px;margin:0 auto}
+@media(max-width:720px){main{grid-template-columns:1fr}.line .k{min-width:70px}}
+</style></head><body>
+<header><div class="badge">OFFLINE-FIRST · NO LOGIN · NO WALLET CONNECT</div>
+<h1>Web3 Address <span>Toolbox</span></h1>
+<p class="sub">The small checks you do every day, done exactly: EIP-55 checksums with real Keccak-256, ENS on-chain, and BigInt converters that never round your wei.</p></header>
+<main>
+<section class="card wide"><h2>✓ EVM address validator &amp; EIP-55 checksum</h2>
+<p class="hint">Paste any EVM address. Mixed-case input is checked against its EIP-55 checksum — a typo in capitalisation is caught, not silently fixed.</p>
+<label for="addr">Address</label><input id="addr" placeholder="0x…" autocomplete="off" spellcheck="false">
+<button id="addrBtn">Validate &amp; checksum</button><div class="out" id="addrOut"></div></section>
+
+<section class="card wide"><h2>◎ ENS lookup <span style="color:#8fa0b3;font-size:13px">(Ethereum mainnet, live)</span></h2>
+<p class="hint">Name → address, or address → primary name, read directly from the ENS registry and resolver via public RPC. This is the only tool here that needs the internet. Simple on-chain names only — offchain/CCIP-Read names may not resolve.</p>
+<label for="ens">ENS name or 0x address</label><input id="ens" placeholder="vitalik.eth  —  or  0x…" autocomplete="off" spellcheck="false">
+<button id="ensBtn">Look up on-chain</button><div class="out" id="ensOut"></div></section>
+
+<section class="card"><h2>Ξ Wei / Gwei / ETH</h2><p class="hint">Exact BigInt maths. 1 ETH = 1,000,000,000 gwei = 10<sup>18</sup> wei — no floating-point drift.</p>
+<div class="row"><div style="flex:2"><label for="amt">Amount</label><input id="amt" placeholder="1.5" inputmode="decimal"></div>
+<div><label for="unit">Unit</label><select id="unit"><option value="18">ETH</option><option value="9">Gwei</option><option value="0">Wei</option></select></div></div>
+<div class="out" id="weiOut"></div></section>
+
+<section class="card"><h2>0x Hex ⇄ decimal</h2><p class="hint">BigInt both ways, any size — block numbers, token amounts, storage slots.</p>
+<label for="hexin">Hex or decimal</label><input id="hexin" placeholder="0xde0b6b3a7640000  or  1000000000000000000" spellcheck="false">
+<div class="out" id="hexOut"></div></section>
+
+<section class="card"><h2>◷ Unix timestamp ⇄ date</h2><p class="hint">Seconds or milliseconds are detected by size and labelled. Dates are shown in UTC and your local time.</p>
+<label for="ts">Timestamp</label><input id="ts" placeholder="1700000000" inputmode="numeric">
+<button class="ghost" id="nowBtn">Use current time</button>
+<label for="dt" style="display:block;margin-top:14px">Or pick a date &amp; time (local)</label><input id="dt" type="datetime-local" step="1">
+<div class="out" id="tsOut"></div></section>
+
+<section class="card"><h2>⛽ Gas cost calculator</h2><p class="hint">Gas units × gas price, exact in ETH. Add an ETH price only if you want an approximate fiat figure.</p>
+<div class="row"><div><label for="gas">Gas units</label><input id="gas" placeholder="21000" inputmode="numeric"></div>
+<div><label for="gwei">Gas price (gwei)</label><input id="gwei" placeholder="12.5" inputmode="decimal"></div></div>
+<label for="ethp">ETH price (optional, for approx. fiat)</label><input id="ethp" placeholder="e.g. 3000" inputmode="decimal">
+<div class="out" id="gasOut"></div></section>
+
+<section class="card wide"><h2># Keccak-256 &amp; bytes32</h2><p class="hint">Ethereum's Keccak-256 (not NIST SHA3-256), computed in your browser. Useful for function selectors, event topics and label hashes. A 0x value is also left-padded to bytes32.</p>
+<label for="hashin">Text, signature or 0x hex</label><input id="hashin" placeholder="transfer(address,uint256)" spellcheck="false">
+<div class="out" id="hashOut"></div></section>
+</main>
+<footer>Everything except ENS runs locally in your browser — nothing you type is sent anywhere. ENS queries go to a public Ethereum RPC. Always double-check an address before sending funds; a valid checksum does not mean the address belongs to who you think.<br>
+Built by <a href="https://x.com/Novelp99" target="_blank" rel="noopener">@Novelp99</a> · Open source (MIT) · <a href="https://github.com/Habib54y/web3-address-toolbox" target="_blank" rel="noopener">GitHub</a></footer>
+<script>
+// Keccak-256 (original Keccak padding 0x01, as used by Ethereum) - self-contained BigInt implementation
+const KECCAK_RC=[0x0000000000000001n,0x0000000000008082n,0x800000000000808an,0x8000000080008000n,0x000000000000808bn,0x0000000080000001n,0x8000000080008081n,0x8000000000008009n,0x000000000000008an,0x0000000000000088n,0x0000000080008009n,0x000000008000000an,0x000000008000808bn,0x800000000000008bn,0x8000000000008089n,0x8000000000008003n,0x8000000000008002n,0x8000000000000080n,0x000000000000800an,0x800000008000000an,0x8000000080008081n,0x8000000000008080n,0x0000000080000001n,0x8000000080008008n];
+const KECCAK_R=[[0,36,3,41,18],[1,44,10,45,2],[62,6,43,15,61],[28,55,25,21,56],[27,20,39,8,14]];
+const MASK64=(1n<<64n)-1n;
+function rotl64(v,n){n=BigInt(n%64); if(n===0n)return v&MASK64; return ((v<<n)|(v>>(64n-n)))&MASK64;}
+function keccakF(a){ // a[x][y]
+ for(let round=0;round<24;round++){
+  const C=[],D=[];
+  for(let x=0;x<5;x++)C[x]=a[x][0]^a[x][1]^a[x][2]^a[x][3]^a[x][4];
+  for(let x=0;x<5;x++)D[x]=C[(x+4)%5]^rotl64(C[(x+1)%5],1);
+  for(let x=0;x<5;x++)for(let y=0;y<5;y++)a[x][y]=(a[x][y]^D[x])&MASK64;
+  const B=Array.from({length:5},()=>Array(5).fill(0n));
+  for(let x=0;x<5;x++)for(let y=0;y<5;y++)B[y][(2*x+3*y)%5]=rotl64(a[x][y],KECCAK_R[x][y]);
+  for(let x=0;x<5;x++)for(let y=0;y<5;y++)a[x][y]=(B[x][y]^((~B[(x+1)%5][y])&B[(x+2)%5][y]))&MASK64;
+  a[0][0]=(a[0][0]^KECCAK_RC[round])&MASK64;
+ } return a;
+}
+function keccak256Bytes(input){ // Uint8Array -> Uint8Array(32)
+ const rate=136, a=Array.from({length:5},()=>Array(5).fill(0n));
+ const padded=new Uint8Array(Math.ceil((input.length+1)/rate)*rate);
+ padded.set(input); padded[input.length]|=0x01; padded[padded.length-1]|=0x80;
+ for(let off=0;off<padded.length;off+=rate){
+  for(let i=0;i<rate;i++){const lane=Math.floor(i/8),x=lane%5,y=Math.floor(lane/5); a[x][y]^=BigInt(padded[off+i])<<BigInt(8*(i%8));}
+  keccakF(a);
+ }
+ const out=new Uint8Array(32);
+ for(let i=0;i<32;i++){const lane=Math.floor(i/8),x=lane%5,y=Math.floor(lane/5); out[i]=Number((a[x][y]>>BigInt(8*(i%8)))&0xffn);}
+ return out;
+}
+const bytesToHex=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+function hexToBytes(h){h=h.replace(/^0x/,''); if(h.length%2)h='0'+h; const o=new Uint8Array(h.length/2); for(let i=0;i<o.length;i++)o[i]=parseInt(h.slice(i*2,i*2+2),16); return o;}
+const keccak256Hex=s=>bytesToHex(keccak256Bytes(new TextEncoder().encode(s)));
+function toChecksum(addr){
+ const a=addr.toLowerCase().replace(/^0x/,''); const h=keccak256Hex(a); let o='0x';
+ for(let i=0;i<40;i++)o+=parseInt(h[i],16)>=8?a[i].toUpperCase():a[i];
+ return o;
+}
+function namehash(name){
+ let node=new Uint8Array(32);
+ if(!name)return bytesToHex(node);
+ const labels=name.toLowerCase().split('.').reverse();
+ for(const l of labels){const lh=keccak256Bytes(new TextEncoder().encode(l)); const c=new Uint8Array(64); c.set(node); c.set(lh,32); node=keccak256Bytes(c);}
+ return bytesToHex(node);
+}
+// Exact decimal <-> BigInt units
+function parseUnits(str,dec){
+ str=String(str).trim(); if(!/^\d+(\.\d+)?$/.test(str))throw new Error('Enter a non-negative number');
+ const [w,f='']=str.split('.'); if(f.length>dec)throw new Error('Too many decimal places for this unit (would lose precision)');
+ return BigInt(w)*(10n**BigInt(dec))+BigInt(f.padEnd(dec,'0')||'0');
+}
+function formatUnits(v,dec){
+ const s=v.toString().padStart(dec+1,'0'); const w=s.slice(0,s.length-dec)||'0'; let f=dec?s.slice(s.length-dec).replace(/0+$/,''):'';
+ return f?w+'.'+f:w;
+}
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function lines(el,rows,msg=''){el.style.display='block';el.innerHTML=(msg?'<div class="msg">'+msg+'</div>':'')+rows.map(r=>'<div class="line"><span class="k">'+esc(r[0])+'</span><span class="v">'+esc(r[1])+'</span><button class="copy" data-v="'+esc(r[1])+'">Copy</button></div>').join('');}
+function fail(el,m){el.style.display='block';el.innerHTML='<div class="msg bad">'+esc(m)+'</div>';}
+document.addEventListener('click',async e=>{const b=e.target.closest('.copy');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.v);b.textContent='Copied ✓';setTimeout(()=>b.textContent='Copy',1200);}catch{b.textContent='Select & copy';}});
+
+// Address
+function checkAddr(){
+ const el=$('addrOut'),raw=$('addr').value.trim();
+ if(!raw){el.style.display='none';return;}
+ if(!/^0x[0-9a-fA-F]{40}$/.test(raw))return fail(el,'✗ Not a valid EVM address — it must be 0x followed by exactly 40 hex characters.'+( /^0x[0-9a-fA-F]+$/.test(raw)?' Yours has '+(raw.length-2)+'.':''));
+ const body=raw.slice(2),sum=toChecksum(raw);
+ const mixed=/[a-f]/.test(body)&&/[A-F]/.test(body);
+ let msg;
+ if(mixed&&raw===sum)msg='<span class="ok">✓ Valid address, and the EIP-55 checksum is correct.</span>';
+ else if(mixed)msg='<span class="bad">✗ Valid shape, but the EIP-55 checksum does NOT match.</span> A character may have been mistyped — do not send funds until you re-copy it from the source. The correct checksum for the address as typed is below.';
+ else msg='<span class="ok">✓ Valid address.</span> <span class="warn">It has no checksum capitalisation</span> (all one case), so typos cannot be detected. Use the checksummed form below.';
+ if(/^0x0{40}$/i.test(raw))msg+='<br><span class="warn">⚠ This is the zero address.</span>';
+ lines(el,[['Checksummed',sum],['Lowercase',raw.toLowerCase()],['Uppercase','0x'+body.toUpperCase()],['Short',sum.slice(0,6)+'…'+sum.slice(-4)]],msg);
+}
+$('addrBtn').onclick=checkAddr;$('addr').addEventListener('input',checkAddr);
+
+// ENS
+const REGISTRY='0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e';
+const RPCS=['https://ethereum-rpc.publicnode.com','https://cloudflare-eth.com'];
+const sel=s=>keccak256Hex(s).slice(0,8);
+async function ethCall(to,data){
+ let last;
+ for(const rpc of RPCS){try{
+  const r=await fetch(rpc,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'eth_call',params:[{to,data},'latest']})});
+  const j=await r.json(); if(j.error)throw new Error(j.error.message||'RPC error'); return j.result;
+ }catch(e){last=e;}}
+ throw last||new Error('RPC unreachable');
+}
+const wordAddr=h=>(!h||h==='0x'||/^0x0+$/.test(h))?null:toChecksum('0x'+h.slice(-40));
+async function resolverFor(node){return wordAddr(await ethCall(REGISTRY,'0x'+sel('resolver(bytes32)')+node));}
+async function forward(name){
+ const node=namehash(name),res=await resolverFor(node); if(!res)return null;
+ const a=wordAddr(await ethCall(res,'0x'+sel('addr(bytes32)')+node));
+ return a?{address:a,resolver:res,node}:null;
+}
+function decodeString(h){
+ if(!h||h==='0x')return '';
+ const b=hexToBytes(h); if(b.length<64)return '';
+ const len=Number(BigInt('0x'+bytesToHex(b.slice(32,64))));
+ return new TextDecoder().decode(b.slice(64,64+len));
+}
+$('ensBtn').onclick=async()=>{
+ const el=$('ensOut'),q=$('ens').value.trim(); if(!q)return;
+ el.style.display='block';el.innerHTML='<div class="msg">Reading Ethereum mainnet…</div>';
+ try{
+  if(/^0x[0-9a-fA-F]{40}$/.test(q)){
+   const node=namehash(q.slice(2).toLowerCase()+'.addr.reverse'),res=await resolverFor(node);
+   if(!res)return fail(el,'No reverse record set for this address.');
+   const name=decodeString(await ethCall(res,'0x'+sel('name(bytes32)')+node));
+   if(!name)return fail(el,'No primary ENS name set for this address.');
+   const f=await forward(name).catch(()=>null);
+   const verified=f&&f.address.toLowerCase()===q.toLowerCase();
+   lines(el,[['Primary name',name],['Address',toChecksum(q)]],verified?'<span class="ok">✓ Verified — the name resolves back to this same address.</span>':'<span class="warn">⚠ A name is set, but it does not resolve back to this address. Do not trust it as identity.</span>');
+  }else{
+   const name=q.toLowerCase();
+   if(!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(name))return fail(el,'Enter an ENS name like name.eth, or a 0x address. (Emoji / unicode names need ENSIP-15 normalisation, which this small tool does not do.)');
+   const f=await forward(name);
+   if(!f)return fail(el,'No on-chain address record found for '+name+'. It may be unregistered, have no address set, or use offchain (CCIP-Read) resolution.');
+   lines(el,[['Name',name],['Address',f.address],['Resolver',f.resolver],['Namehash','0x'+f.node]],'<span class="ok">✓ Resolved on-chain.</span>');
+  }
+ }catch(e){fail(el,'Lookup failed: '+(e.message||e)+'. Check your connection and try again.');}
+};
+
+// Wei
+function wei(){const el=$('weiOut'),v=$('amt').value.trim();if(!v){el.style.display='none';return;}
+ try{const w=parseUnits(v,Number($('unit').value));
+ lines(el,[['ETH',formatUnits(w,18)],['Gwei',formatUnits(w,9)],['Wei',w.toString()],['Wei (hex)','0x'+w.toString(16)]]);}
+ catch(e){fail(el,e.message);}}
+$('amt').addEventListener('input',wei);$('unit').addEventListener('change',wei);
+
+// Hex
+$('hexin').addEventListener('input',()=>{const el=$('hexOut'),v=$('hexin').value.trim();if(!v){el.style.display='none';return;}
+ try{let n; if(/^0x[0-9a-fA-F]+$/.test(v))n=BigInt(v); else if(/^\d+$/.test(v))n=BigInt(v); else throw new Error('Enter 0x hex or a non-negative decimal integer.');
+ lines(el,[['Decimal',n.toString()],['Hex','0x'+n.toString(16)],['Bytes',String(Math.max(1,Math.ceil(n.toString(16).length/2)))],['Bytes32','0x'+n.toString(16).padStart(64,'0')]]);}
+ catch(e){fail(el,e.message);}});
+
+// Timestamp
+function showTs(ms,note){const d=new Date(ms);if(isNaN(d))return fail($('tsOut'),'That date is out of range.');
+ lines($('tsOut'),[['Seconds',String(Math.floor(ms/1000))],['Milliseconds',String(ms)],['UTC',d.toUTCString()],['Local',d.toLocaleString()],['ISO',d.toISOString()]],note?'<span class="warn">'+esc(note)+'</span>':'');}
+$('ts').addEventListener('input',()=>{const v=$('ts').value.trim();if(!v){$('tsOut').style.display='none';return;}
+ if(!/^-?\d+$/.test(v))return fail($('tsOut'),'Enter an integer timestamp.');
+ const n=Number(v),isMs=Math.abs(n)>=1e11;
+ showTs(isMs?n:n*1000,isMs?'Treated as milliseconds (by size).':'Treated as seconds (by size).');});
+$('nowBtn').onclick=()=>{$('ts').value=String(Math.floor(Date.now()/1000));showTs(Date.now(),'Current time.');};
+$('dt').addEventListener('input',()=>{if(!$('dt').value)return;const ms=new Date($('dt').value).getTime();$('ts').value=String(Math.floor(ms/1000));showTs(ms,'From your local date & time.');});
+
+// Gas
+function gas(){const el=$('gasOut'),g=$('gas').value.trim(),p=$('gwei').value.trim();if(!g||!p){el.style.display='none';return;}
+ try{if(!/^\d+$/.test(g))throw new Error('Gas units must be a whole number.');
+ const weiCost=BigInt(g)*parseUnits(p,9);
+ const rows=[['Cost (ETH)',formatUnits(weiCost,18)],['Cost (gwei)',formatUnits(weiCost,9)],['Cost (wei)',weiCost.toString()]];
+ const price=parseFloat($('ethp').value);
+ if(price>0)rows.push(['Approx. fiat',(Number(weiCost)/1e18*price).toFixed(4)+'  (approx. — price you entered)']);
+ lines(el,rows);}catch(e){fail(el,e.message);}}
+['gas','gwei','ethp'].forEach(id=>$(id).addEventListener('input',gas));
+
+// Hash
+$('hashin').addEventListener('input',()=>{const el=$('hashOut'),v=$('hashin').value.trim();if(!v){el.style.display='none';return;}
+ const rows=[];
+ if(/^0x[0-9a-fA-F]*$/.test(v)&&v.length>2){
+   if((v.length-2)%2)return fail(el,'Hex needs an even number of characters after 0x.');
+   rows.push(['Keccak-256 (bytes)','0x'+bytesToHex(keccak256Bytes(hexToBytes(v)))]);
+   if(v.length-2<=64)rows.push(['Bytes32 (left-pad)','0x'+v.slice(2).toLowerCase().padStart(64,'0')]);
+ }else{
+   const h=keccak256Hex(v);
+   rows.push(['Keccak-256','0x'+h],['Selector (4 bytes)','0x'+h.slice(0,8)]);
+ }
+ lines(el,rows);});
+</script></body></html>
