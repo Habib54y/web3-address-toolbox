@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="UTF-8"><meta name="theme-color" content="#071018"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Web3 Address Toolbox — EIP-55, ENS, Wei & Hex Converters</title>
 <meta name="description" content="Free offline-first Web3 tools: EVM address validator and EIP-55 checksum, ENS lookup, exact wei/gwei/ETH, hex, timestamp, gas and Keccak-256 converters. No login, no wallet connect.">
 <meta property="og:type" content="website"><meta property="og:title" content="Web3 Address Toolbox">
@@ -34,6 +34,13 @@ button.ghost{background:#232c38;color:#e8edf2;border:1px solid #354252}
 .ok{color:#4ade80;font-weight:700}.bad{color:#f87171;font-weight:700}.warn{color:#f5b942;font-weight:700}.msg{font-size:14px;line-height:1.55;margin-top:10px}
 footer{text-align:center;color:#8fa0b3;padding:10px 20px 42px;font-size:13px;line-height:1.7;max-width:780px;margin:0 auto}
 @media(max-width:720px){main{grid-template-columns:1fr}.line .k{min-width:70px}}
+
+/* Polish: accessible focus, selection, scrollbar, reduced motion */
+::selection{background:#34d399;color:#fff}
+:focus-visible{outline:3px solid #34d399;outline-offset:3px;border-radius:8px}
+html{scrollbar-color:#34d399 #071018;scroll-behavior:smooth}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-track{background:#071018}::-webkit-scrollbar-thumb{background:#34d399;border-radius:99px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style></head><body>
 <header><div class="badge">OFFLINE-FIRST · NO LOGIN · NO WALLET CONNECT</div>
 <h1>Web3 Address <span>Toolbox</span></h1>
